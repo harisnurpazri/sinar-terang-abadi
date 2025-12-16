@@ -343,57 +343,127 @@
 .animate-pulse-slow {
     animation: pulse-slow 8s ease-in-out infinite;
 }
+
+/* NEW: Enhanced Animations */
+@keyframes float-diagonal {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(20px, -20px);
+    }
+    50% {
+        transform: translate(0, -40px);
+    }
+    75% {
+        transform: translate(-20px, -20px);
+    }
+}
+
+-ping-slow {
+    animation: ping-slow 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 0.8s ease-out forwards;
+}
+
+/* Feature Card Enhancements */
+.feature-card {
+    will-change: transform, opacity;
+}
+
+.feature-card:hover {
+    z-index: 10;
+}
+
+/* NEW: Card Tilt Effect on Mouse Move */
+.feature-card {
+    transform-style: preserve-3d;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* NEW: Gradient Animation on Hover */
+@keyframes gradient-shift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.feature-card:hover {
+    animation: none;
+}
+
+/* NEW: Icon Rotation on Hover Enhancement */
+.feature-card:hover .icon-container {
+    transform: rotateY(180deg) scale(1.1);
+    transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* NEW: Smooth Shadow Transition */
+.feature-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    box-shadow: 0 20px 60px rgba(16, 185, 129, 0.3);
+    z-index: -1;
+}
+
+.feature-card:hover::after {
+    opacity: 1;
+}
+
+/* NEW: Glassmorphism Effect */
+.glass-badge {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .floating-particle {
+        width: 3px;
+        height: 3px;
+    }
+    
+    .feature-card {
+        transform: none !important;
+    }
+}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Image Slider Functionality
-    const sliderImages = document.querySelectorAll('.slider-image');
-    const sliderDots = document.querySelectorAll('.slider-dot');
-    let currentSlide = 0;
-    const totalSlides = sliderImages.length;
-    
-    if (totalSlides > 1) {
-        // Auto slide setiap 5 detik
-        setInterval(() => {
-            changeSlide((currentSlide + 1) % totalSlides);
-        }, 5000);
-        
-        // Dot click handlers
-        sliderDots.forEach(dot => {
-            dot.addEventListener('click', function() {
-                const index = parseInt(this.getAttribute('data-index'));
-                changeSlide(index);
-            });
-        });
-    }
-    
-    function changeSlide(index) {
-        // Remove active class dari current
-        if (sliderImages[currentSlide]) {
-            sliderImages[currentSlide].classList.remove('active');
-        }
-        if (sliderDots[currentSlide]) {
-            sliderDots[currentSlide].classList.remove('active');
-        }
-        
-        // Add active class ke new
-        currentSlide = index;
-        if (sliderImages[currentSlide]) {
-            sliderImages[currentSlide].classList.add('active');
-        }
-        if (sliderDots[currentSlide]) {
-            sliderDots[currentSlide].classList.add('active');
-        }
-    }
-    
-    // Counter Animation
-    function animateCounter(element) {
-        const target = parseInt(element.getAttribute('data-count'));
-        const duration = 2000;
-        const increment = target / (duration / 16);
+    // ==========================================
+    // COUNTER ANIMATION - FIX: Panggil fungsi counter
+    // ==========================================
+    function animateCounter(element, target) {
         let current = 0;
-        
+        const increment = target / 60;
         const timer = setInterval(() => {
             current += increment;
             if (current >= target) {
@@ -405,7 +475,135 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 16);
     }
     
-    // Intersection Observer for animations
+    // Jalankan counter dengan Intersection Observer
+    const statsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counterElements = entry.target.querySelectorAll('.counter-number');
+                counterElements.forEach(element => {
+                    const target = parseInt(element.getAttribute('data-count'));
+                    if (!isNaN(target) && element.textContent === '0') {
+                        animateCounter(element, target);
+                    }
+                });
+                statsObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+
+    // Observe stats section
+    const statsSection = document.querySelector('.grid.grid-cols-2.md\\:grid-cols-4');
+    if (statsSection) {
+        statsObserver.observe(statsSection);
+    }
+    
+    // ==========================================
+    // IMAGE SLIDER - Hero Section
+    // ==========================================
+    const sliderImages = document.querySelectorAll('.slider-image');
+    const sliderDots = document.querySelectorAll('.slider-dot');
+    let currentSlide = 0;
+    let sliderInterval;
+
+    function showSlide(index) {
+        sliderImages.forEach((img, i) => {
+            img.classList.remove('active');
+            if (i === index) {
+                img.classList.add('active');
+            }
+        });
+        
+        sliderDots.forEach((dot, i) => {
+            dot.classList.remove('active');
+            if (i === index) {
+                dot.classList.add('active');
+            }
+        });
+    }
+
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % sliderImages.length;
+        showSlide(currentSlide);
+    }
+
+    // Auto slide every 5 seconds
+    if (sliderImages.length > 1) {
+        sliderInterval = setInterval(nextSlide, 5000);
+    }
+
+    // Manual slide control via dots
+    sliderDots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            currentSlide = index;
+            showSlide(currentSlide);
+            // Reset interval
+            clearInterval(sliderInterval);
+            sliderInterval = setInterval(nextSlide, 5000);
+        });
+    });
+    
+    // ==========================================
+    // FEATURE CARDS - Ripple & 3D Effects
+    // ==========================================
+    const featureCards = document.querySelectorAll('.feature-card');
+    
+    featureCards.forEach(card => {
+        // Ripple Effect on Click
+        card.addEventListener('click', function(e) {
+            const rippleContainer = this.querySelector('.ripple-container');
+            if (!rippleContainer) return;
+            
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.cssText = `
+                position: absolute;
+                left: ${x}px;
+                top: ${y}px;
+                width: 10px;
+                height: 10px;
+                background: rgba(16, 185, 129, 0.5);
+                border-radius: 50%;
+                transform: scale(0);
+                animation: ripple-effect 0.6s ease-out;
+                pointer-events: none;
+            `;
+            
+            rippleContainer.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+        
+        // 3D Tilt Effect on Mouse Move
+        card.addEventListener('mousemove', function(e) {
+            if (window.innerWidth < 768) return; // Disable on mobile
+            
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (y - centerY) / 10;
+            const rotateY = (centerX - x) / 10;
+            
+            this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-12px) scale(1.02)`;
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    });
+    
+    // ==========================================
+    // INTERSECTION OBSERVER - Fade-in Animations
+    // ==========================================
     const observerOptions = {
         threshold: 0.1,
         rootMargin: '0px 0px -50px 0px'
@@ -414,47 +612,288 @@ document.addEventListener('DOMContentLoaded', function() {
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('fade-in-up');
-                
-                // Animate counters
-                const counters = entry.target.querySelectorAll('.counter-number');
-                counters.forEach(counter => {
-                    if (!counter.classList.contains('counted')) {
-                        counter.classList.add('counted');
-                        animateCounter(counter);
-                    }
-                });
-                
+                entry.target.style.opacity = '1';
                 observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
     
-    // Observe sections
-    document.querySelectorAll('section > div').forEach(section => {
-        observer.observe(section);
+    // Observe all feature cards
+    featureCards.forEach(card => {
+        observer.observe(card);
     });
-});
-
-// Features Section Intersection Observer
-document.addEventListener('DOMContentLoaded', function() {
-    const featureCards = document.querySelectorAll('.feature-card');
     
-    const featureObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                featureObserver.unobserve(entry.target);
+    // ==========================================
+    // DYNAMIC PARTICLES
+    // ==========================================
+    function createParticle() {
+        const particleContainer = document.querySelector('.particle-container');
+        if (!particleContainer) return;
+        
+        const particle = document.createElement('div');
+        particle.className = 'floating-particle';
+        particle.style.cssText = `
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(16, 185, 129, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            left: ${Math.random() * 100}%;
+            animation: float-up ${8 + Math.random() * 4}s linear forwards;
+            animation-delay: ${Math.random() * 2}s;
+        `;
+        
+        particleContainer.appendChild(particle);
+        
+        setTimeout(() => {
+            particle.remove();
+        }, 12000);
+    }
+    
+    // Generate particles periodically
+    setInterval(createParticle, 2000);
+    
+    // Initial particles
+    for (let i = 0; i < 5; i++) {
+        setTimeout(createParticle, i * 400);
+    }
+    
+    // ==========================================
+    // PARALLAX EFFECT for Orbs
+    // ==========================================
+    let scrollPos = 0;
+    window.addEventListener('scroll', function() {
+        const featuresSection = document.getElementById('features');
+        if (!featuresSection) return;
+        
+        const rect = featuresSection.getBoundingClientRect();
+        
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            scrollPos = window.pageYOffset;
+            const orbs = featuresSection.querySelectorAll('.absolute.rounded-full');
+            
+            orbs.forEach((orb, index) => {
+                const speed = 0.5 + (index * 0.1);
+                const yPos = -(scrollPos * speed);
+                orb.style.transform = `translateY(${yPos}px)`;
+            });
+        }
+    });
+    
+    // ==========================================
+    // ENHANCED HOVER EFFECTS
+    // ==========================================
+    featureCards.forEach((card, index) => {
+        // Add gradient animation on hover
+        card.addEventListener('mouseenter', function() {
+            this.style.backgroundSize = '200% 200%';
+            this.style.animation = 'gradient-shift 3s ease infinite';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.animation = '';
+        });
+        
+        // Staggered animation on scroll
+        const cardObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('animate-fade-in-up');
+                    }, index * 100);
+                    cardObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        cardObserver.observe(card);
+    });
+    
+    // ==========================================
+    // SPARKLE EFFECT on Icon Hover
+    // ==========================================
+    const iconContainers = document.querySelectorAll('.feature-card .relative.mb-6 > div:first-child');
+    
+    iconContainers.forEach(icon => {
+        icon.addEventListener('mouseenter', function() {
+            createSparkles(this);
+        });
+    });
+    
+    function createSparkles(element) {
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'absolute sparkle-particle';
+                sparkle.style.cssText = `
+                    width: 4px;
+                    height: 4px;
+                    background: white;
+                    border-radius: 50%;
+                    pointer-events: none;
+                    animation: sparkle-burst 0.6s ease-out forwards;
+                    left: 50%;
+                    top: 50%;
+                `;
+                
+                const angle = (Math.PI * 2 * i) / 3;
+                
+                element.style.position = 'relative';
+                element.appendChild(sparkle);
+                
+                sparkle.style.setProperty('--tx', Math.cos(angle) * 30 + 'px');
+                sparkle.style.setProperty('--ty', Math.sin(angle) * 30 + 'px');
+                
+                setTimeout(() => sparkle.remove(), 600);
+            }, i * 100);
+        }
+    }
+    
+    // ==========================================
+    // ADD DYNAMIC CSS ANIMATIONS
+    // ==========================================
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes sparkle-burst {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes ripple-effect {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(50);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(${Math.random() * 100 - 50}px);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes pulse-dot {
+            0%, 100% {
+                opacity: 0.4;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+        
+        .animate-pulse-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        
+        .animation-delay-500 {
+            animation-delay: 0.5s;
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // ==========================================
+    // SMOOTH REVEAL for Header
+    // ==========================================
+    const header = document.querySelector('#features .text-center.mb-16');
+    if (header) {
+        const headerObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    headerObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        headerObserver.observe(header);
+    }
+    
+    // ==========================================
+    // MAGNETIC EFFECT on Cards
+    // ==========================================
+    featureCards.forEach(card => {
+        card.addEventListener('mousemove', function(e) {
+            if (window.innerWidth < 768) return;
+            
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            
+            const icon = this.querySelector('.relative.mb-6 > div:first-child');
+            if (icon) {
+                const moveX = x * 0.1;
+                const moveY = y * 0.1;
+                icon.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.1) rotate(6deg)`;
             }
         });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -100px 0px'
+        
+        card.addEventListener('mouseleave', function() {
+            const icon = this.querySelector('.relative.mb-6 > div:first-child');
+            if (icon) {
+                icon.style.transform = '';
+            }
+        });
     });
     
-    featureCards.forEach(card => {
-        featureObserver.observe(card);
+    // ==========================================
+    // PERFORMANCE OPTIMIZATION - Throttle Scroll
+    // ==========================================
+    let ticking = false;
+    window.addEventListener('scroll', function() {
+        if (!ticking) {
+            window.requestAnimationFrame(function() {
+                // Scroll animations handled above
+                ticking = false;
+            });
+            ticking = true;
+        }
     });
+    
+    // ==========================================
+    // SMOOTH SCROLL for Internal Links
+    // ==========================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            if (href === '#') return;
+            
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    console.log('✅ Home page JavaScript initialized successfully!');
 });
 </script>
 
@@ -468,6 +907,25 @@ document.addEventListener('DOMContentLoaded', function() {
     <!-- Floating Gradient Orbs -->
     <div class="absolute top-20 left-10 w-96 h-96 bg-emerald-200/20 rounded-full filter blur-3xl animate-pulse-orb"></div>
     <div class="absolute bottom-20 right-10 w-96 h-96 bg-teal-200/20 rounded-full filter blur-3xl animate-pulse-orb animation-delay-2000"></div>
+    
+    <!-- NEW: Additional Animated Orbs -->
+    <div class="absolute top-1/2 left-1/4 w-64 h-64 bg-cyan-200/15 rounded-full filter blur-3xl animate-float-diagonal"></div>
+    <div class="absolute bottom-1/3 right-1/4 w-80 h-80 bg-emerald-300/10 rounded-full filter blur-3xl animate-float-diagonal animation-delay-3000"></div>
+    
+    <!-- NEW: Animated Particles Background -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="particle-container">
+            <div class="floating-particle" style="left: 10%; animation-delay: 0s;"></div>
+            <div class="floating-particle" style="left: 20%; animation-delay: 2s;"></div>
+            <div class="floating-particle" style="left: 30%; animation-delay: 4s;"></div>
+            <div class="floating-particle" style="left: 40%; animation-delay: 1s;"></div>
+            <div class="floating-particle" style="left: 50%; animation-delay: 3s;"></div>
+            <div class="floating-particle" style="left: 60%; animation-delay: 5s;"></div>
+            <div class="floating-particle" style="left: 70%; animation-delay: 2.5s;"></div>
+            <div class="floating-particle" style="left: 80%; animation-delay: 4.5s;"></div>
+            <div class="floating-particle" style="left: 90%; animation-delay: 1.5s;"></div>
+        </div>
+    </div>
     
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <!-- Header dengan animasi -->
@@ -490,9 +948,15 @@ document.addEventListener('DOMContentLoaded', function() {
         <!-- Feature Cards dengan Hover Effects Enhanced -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- Card 1: Kualitas Premium -->
-            <div class="feature-card group relative bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 hover:border-emerald-300 transition-all duration-500 transform hover:-translate-y-3 hover:shadow-2xl opacity-0 animate-fade-in-up cursor-pointer overflow-hidden" style="animation-delay: 0.1s;">
+            <div class="feature-card group relative bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 hover:border-emerald-300 transition-all duration-500 transform hover:-translate-y-3 hover:shadow-2xl opacity-0 animate-fade-in-up cursor-pointer overflow-hidden" style="animation-delay: 0.1s;" data-card="1">
                 <!-- Shine Effect on Hover -->
                 <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
+                
+                <!-- NEW: Additional Glow Effect -->
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-400/0 to-teal-400/0 group-hover:from-emerald-400/10 group-hover:to-teal-400/10 transition-all duration-500 rounded-2xl"></div>
+                
+                <!-- NEW: Corner Accent -->
+                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-400/20 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <!-- Icon Container with Advanced Animation -->
                 <div class="relative mb-6">
@@ -503,6 +967,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     <!-- Decorative Ring -->
                     <div class="absolute inset-0 w-20 h-20 border-4 border-emerald-300/30 rounded-2xl animate-ping-slow"></div>
+                    
+                    <!-- NEW: Pulsing Dots Around Icon -->
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full animate-pulse-dot"></div>
+                    <div class="absolute -bottom-1 -left-1 w-2 h-2 bg-teal-500 rounded-full animate-pulse-dot animation-delay-500"></div>
                 </div>
                 
                 <h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-emerald-600 transition-colors duration-300">
@@ -536,13 +1004,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 <!-- Hover Indicator -->
                 <div class="mt-6 pt-6 border-t border-emerald-200 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <!-- NEW: Statistics Badge -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-600 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                            </svg>
+                            Rating 4.9/5
+                        </span>
+                        <span class="text-xs font-semibold text-gray-500 bg-white px-3 py-1 rounded-full">Premium</span>
+                    </div>
                 </div>
+                
+                <!-- NEW: Ripple Effect Container -->
+                <div class="ripple-container absolute inset-0 pointer-events-none"></div>
             </div>
             
             <!-- Card 2: Pelayanan Cepat -->
-            <div class="feature-card group relative bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 hover:border-emerald-300 transition-all duration-500 transform hover:-translate-y-3 hover:shadow-2xl opacity-0 animate-fade-in-up cursor-pointer overflow-hidden" style="animation-delay: 0.2s;">
+            <div class="feature-card group relative bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 hover:border-emerald-300 transition-all duration-500 transform hover:-translate-y-3 hover:shadow-2xl opacity-0 animate-fade-in-up cursor-pointer overflow-hidden" style="animation-delay: 0.2s;" data-card="2">
                 <!-- Shine Effect -->
                 <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
+                
+                <!-- NEW: Additional Glow Effect -->
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-400/0 to-teal-400/0 group-hover:from-emerald-400/10 group-hover:to-teal-400/10 transition-all duration-500 rounded-2xl"></div>
+                
+                <!-- NEW: Corner Accent -->
+                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-teal-400/20 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <!-- Icon Container -->
                 <div class="relative mb-6">
@@ -552,6 +1039,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         </svg>
                     </div>
                     <div class="absolute inset-0 w-20 h-20 border-4 border-emerald-300/30 rounded-2xl animate-ping-slow"></div>
+                    
+                    <!-- NEW: Pulsing Dots -->
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full animate-pulse-dot"></div>
+                    <div class="absolute -bottom-1 -left-1 w-2 h-2 bg-teal-500 rounded-full animate-pulse-dot animation-delay-500"></div>
                 </div>
                 
                 <h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-emerald-600 transition-colors duration-300">
@@ -585,13 +1076,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 <!-- Hover Indicator -->
                 <div class="mt-6 pt-6 border-t border-emerald-200 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <!-- NEW: Statistics Badge -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-600 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                            </svg>
+                            Respon < 5 menit
+                        </span>
+                        <span class="text-xs font-semibold text-gray-500 bg-white px-3 py-1 rounded-full">24/7</span>
+                    </div>
                 </div>
+                
+                <!-- NEW: Ripple Effect Container -->
+                <div class="ripple-container absolute inset-0 pointer-events-none"></div>
             </div>
             
             <!-- Card 3: Kepuasan Terjamin -->
-            <div class="feature-card group relative bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 hover:border-emerald-300 transition-all duration-500 transform hover:-translate-y-3 hover:shadow-2xl opacity-0 animate-fade-in-up cursor-pointer overflow-hidden" style="animation-delay: 0.3s;">
+            <div class="feature-card group relative bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 hover:border-emerald-300 transition-all duration-500 transform hover:-translate-y-3 hover:shadow-2xl opacity-0 animate-fade-in-up cursor-pointer overflow-hidden" style="animation-delay: 0.3s;" data-card="3">
                 <!-- Shine Effect -->
                 <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
+                
+                <!-- NEW: Additional Glow Effect -->
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-400/0 to-teal-400/0 group-hover:from-emerald-400/10 group-hover:to-teal-400/10 transition-all duration-500 rounded-2xl"></div>
+                
+                <!-- NEW: Corner Accent -->
+                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-cyan-400/20 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <!-- Icon Container -->
                 <div class="relative mb-6">
@@ -601,6 +1111,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         </svg>
                     </div>
                     <div class="absolute inset-0 w-20 h-20 border-4 border-emerald-300/30 rounded-2xl animate-ping-slow"></div>
+                    
+                    <!-- NEW: Pulsing Dots -->
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full animate-pulse-dot"></div>
+                    <div class="absolute -bottom-1 -left-1 w-2 h-2 bg-teal-500 rounded-full animate-pulse-dot animation-delay-500"></div>
                 </div>
                 
                 <h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-emerald-600 transition-colors duration-300">
@@ -634,7 +1148,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 <!-- Hover Indicator -->
                 <div class="mt-6 pt-6 border-t border-emerald-200 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <!-- NEW: Statistics Badge -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-600 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                            </svg>
+                            99% Kepuasan
+                        </span>
+                        <span class="text-xs font-semibold text-gray-500 bg-white px-3 py-1 rounded-full">Garansi</span>
+                    </div>
                 </div>
+                
+                <!-- NEW: Ripple Effect Container -->
+                <div class="ripple-container absolute inset-0 pointer-events-none"></div>
             </div>
         </div>
     </div>
